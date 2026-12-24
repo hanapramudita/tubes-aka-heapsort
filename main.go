@@ -48,9 +48,12 @@ func buatGrafik(titikIter, titikRec plotter.XYs) {
 	p.Legend.Add("Rekursif", lineRec)
 
 	// Simpan ke file PNG
-	if err := p.Save(8*vg.Inch, 5*vg.Inch, "grafik_heapsort.png"); err != nil {
-		log.Fatal(err)
+	namaFile := fmt.Sprintf("grafik_heapsort_%s.png", time.Now().Format("20060102_150405"))
+	if err := p.Save(8*vg.Inch, 5*vg.Inch, namaFile); err != nil {
+		panic(err)
 	}
+	fmt.Println("Grafik berhasil disimpan sebagai:", namaFile)
+
 }
 
 func main() {
@@ -86,5 +89,4 @@ func main() {
 	}
 
 	buatGrafik(titikIter, titikRec)
-	fmt.Println("\nGrafik berhasil disimpan sebagai: grafik_heapsort.png")
 }
