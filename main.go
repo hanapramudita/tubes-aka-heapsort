@@ -38,7 +38,7 @@ func main() {
 			fmt.Printf("Masukkan ukuran input n (1 - %d): ", len(data))
 			fmt.Scan(&n)
 			if n <= 0 || n > len(data) {
-				fmt.Println("Ukuran n tidak valid!\n")
+				fmt.Print("Ukuran n tidak valid!\n\n")
 				continue
 			}
 
@@ -96,10 +96,10 @@ func main() {
 
 				fmt.Printf("| %-10d | %-15.4f | %-15.4f |\n", n, durIter, durRec)
 			}
-			fmt.Println("--------------------------------------------------\n")
+			fmt.Print("--------------------------------------------------\n\n")
 
 			buatGrafik(validSizes, iterTimes, recTimes, "grafik_heapsort.png")
-			fmt.Println("Grafik perbandingan running time telah disimpan sebagai 'grafik_heapsort.png'\n")
+			fmt.Print("Grafik perbandingan running time telah disimpan sebagai 'grafik_heapsort.png'\n\n")
 
 		} else {
 			fmt.Println("Pilihan tidak valid!")
