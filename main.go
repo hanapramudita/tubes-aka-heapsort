@@ -2,91 +2,132 @@ package main
 
 import (
 	"fmt"
-	"image/color"
-	"log"
 	"time"
 
 	"gonum.org/v1/plot"
 	"gonum.org/v1/plot/plotter"
+	"gonum.org/v1/plot/plotutil"
 	"gonum.org/v1/plot/vg"
 )
 
-// Fungsi untuk mengukur waktu eksekusi (dalam milidetik)
-func ukurWaktu(data []RankItem, fungsiSort func([]RankItem)) float64 {
-	salinan := make([]RankItem, len(data))
-	copy(salinan, data)
-
-	mulai := time.Now()
-	fungsiSort(salinan)
-	durasi := time.Since(mulai)
-
-	return float64(durasi.Nanoseconds()) / 1e6
-}
-
-func buatGrafik(titikIter, titikRec plotter.XYs) {
-	p := plot.New()
-	p.Title.Text = "Perbandingan Running Time Heap Sort (MovieLens 20M)"
-	p.X.Label.Text = "Ukuran Input (n)"
-	p.Y.Label.Text = "Running Time (ms)"
-
-	lineIter, err := plotter.NewLine(titikIter)
-	if err != nil {
-		log.Fatal(err)
-	}
-	lineIter.Color = color.RGBA{B: 255, A: 255}
-	lineIter.Width = vg.Points(2)
-
-	lineRec, err := plotter.NewLine(titikRec)
-	if err != nil {
-		log.Fatal(err)
-	}
-	lineRec.Color = color.RGBA{R: 255, A: 255}
-	lineRec.Width = vg.Points(2)
-
-	p.Add(lineIter, lineRec)
-	p.Legend.Add("Iteratif", lineIter)
-	p.Legend.Add("Rekursif", lineRec)
-
-	// Simpan ke file PNG
-	namaFile := fmt.Sprintf("grafik_heapsort_%s.png", time.Now().Format("20060102_150405"))
-	if err := p.Save(8*vg.Inch, 5*vg.Inch, namaFile); err != nil {
-		panic(err)
-	}
-	fmt.Println("Grafik berhasil disimpan sebagai:", namaFile)
-
-}
-
 func main() {
-	namaFile := "dataset/rating.csv"
-	kolomIndex := 0 // 0 = userId, 1 = movieId
-
-	items, err := bacaDataset(namaFile, kolomIndex)
+	data, err := bacaDataset("dataset/rating.csv", 0)
 	if err != nil {
-		log.Fatalf("gagal membaca dataset: %v", err)
+		fmt.Println("gagal membaca dataset:", err)
+		return
 	}
-	fmt.Printf("Total ID unik terbaca: %d\n\n", len(items))
+	fmt.Printf("berhasil memuat %d data unik.\n\n", len(data))
 
-	daftarN := []int{10, 100, 1000, 5000, 10000, 50000, 100000}
+	for {
+		fmt.Println("=== MENU UTAMA: HEAP SORT MOVIELENS 20M ===")
+		fmt.Println("1. Jalankan Heap Sort Iteratif")
+		fmt.Println("2. Jalankan Heap Sort Rekursif")
+		fmt.Println("3. Bandingkan Keduanya (Tabel + Grafik Otomatis)")
+		fmt.Println("0. Keluar")
+		fmt.Print("Pilih menu: ")
 
-	titikIter := make(plotter.XYs, 0, len(daftarN))
-	titikRec := make(plotter.XYs, 0, len(daftarN))
+		var pilihan int
+		fmt.Scan(&pilihan)
 
-	fmt.Printf("%-12s | %-18s | %-18s\n", "Ukuran (n)", "Iteratif (ms)", "Rekursif (ms)")
-	fmt.Println("-------------------------------------------------------")
-
-	for _, n := range daftarN {
-		if n > len(items) {
+		if pilihan == 0 {
+			fmt.Println("Selesai.")
 			break
 		}
-		potongan := items[:n]
-		tIter := ukurWaktu(potongan, heapSortIteratif)
-		tRec := ukurWaktu(potongan, heapSortRekursif)
+		if pilihan == 1 || pilihan == 2 {
+			var n int
+			fmt.Printf("Masukkan ukuran input n (1 - %d): ", len(data))
+			fmt.Scan(&n)
+			if n <= 0 || n > len(data) {
+				fmt.Println("Ukuran n tidak valid!\n")
+				continue
+			}
 
-		fmt.Printf("%-12d | %-18.4f | %-18.4f\n", n, tIter, tRec)
+			salinan := make([]RankItem, n)
+			copy(salinan, data[:n])
 
-		titikIter = append(titikIter, plotter.XY{X: float64(n), Y: tIter})
-		titikRec = append(titikRec, plotter.XY{X: float64(n), Y: tRec})
+			start := time.Now()
+			if pilihan == 1 {
+				heapSortIteratif(salinan)
+				fmt.Printf("[Iteratif] Selesai mengurutkan n=%d dalam %.4f ms\n\n", n, float64(time.Since(start).Microseconds())/1000.0)
+			} else {
+				heapSortRekursif(salinan)
+				fmt.Printf("[Rekursif] Selesai mengurutkan n=%d dalam %.4f ms\n\n", n, float64(time.Since(start).Microseconds())/1000.0)
+			}
+			fmt.Println("Contoh 5 hasil teratas:")
+			limit := 5
+			if n < limit {
+				limit = n
+			}
+			for i := 0; i < limit; i++ {
+				fmt.Printf("%d. %+v\n", i+1, salinan[i])
+			}
+			fmt.Println()
+
+		} else if pilihan == 3 {
+			size := []int{10, 100, 1000, 5000, 10000, 50000, 100000}
+
+			var iterTimes []float64
+			var recTimes []float64
+			var validSizes []int
+
+			fmt.Println("\n=== TABEL PERBANDINGAN RUNNING TIME ===")
+			fmt.Printf("%-10s | %-15s | %-15s\n", "Ukuran (n)", "Iteratif (ms)", "Rekursif (ms)")
+			fmt.Println("-------------------------------------------------------")
+
+			for _, n := range size {
+				if n > len(data) {
+
+				}
+				validSizes = append(validSizes, n)
+
+				dataIter := make([]RankItem, n)
+				copy(dataIter, data[:n])
+				startIter := time.Now()
+				heapSortIteratif(dataIter)
+				durIter := float64(time.Since(startIter).Microseconds()) / 1000.0
+				iterTimes = append(iterTimes, durIter)
+
+				dataRec := make([]RankItem, n)
+				copy(dataRec, data[:n])
+				startRec := time.Now()
+				heapSortRekursif(dataRec)
+				durRec := float64(time.Since(startRec).Microseconds()) / 1000.0
+				recTimes = append(recTimes, durRec)
+
+				fmt.Printf("| %-10d | %-15.4f | %-15.4f |\n", n, durIter, durRec)
+			}
+			fmt.Println("--------------------------------------------------\n")
+
+			buatGrafik(validSizes, iterTimes, recTimes, "grafik_heapsort.png")
+			fmt.Println("Grafik perbandingan running time telah disimpan sebagai 'grafik_heapsort.png'\n")
+
+		} else {
+			fmt.Println("Pilihan tidak valid!")
+		}
+	}
+}
+
+func buatGrafik(sizes []int, iterTimes, recTimes []float64, filename string) {
+	p := plot.New()
+	p.Title.Text = "Perbandingan Running Time Heap Sort (Iteratif vs Rekursif)"
+	p.X.Label.Text = "Ukuran Input (n)"
+	p.Y.Label.Text = "Waktu Eksekusi (ms)"
+
+	iterPts := make(plotter.XYs, len(sizes))
+	recPts := make(plotter.XYs, len(sizes))
+	for i := range sizes {
+		iterPts[i].X = float64(sizes[i])
+		iterPts[i].Y = iterTimes[i]
+		recPts[i].X = float64(sizes[i])
+		recPts[i].Y = recTimes[i]
 	}
 
-	buatGrafik(titikIter, titikRec)
+	_ = plotutil.AddLinePoints(p,
+		"Iteratif", iterPts,
+		"Rekursif", recPts,
+	)
+
+	if err := p.Save(6*vg.Inch, 4*vg.Inch, filename); err != nil {
+		fmt.Println("Gagal menyimpan grafik:", err)
+	}
 }
