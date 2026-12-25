@@ -1,19 +1,27 @@
-# Implementasi Algoritma Heap Sort
+# Analisis Perbandingan Heap Sort Iteratif dan Rekursif
+
+Repository ini merupakan implementasi algoritma **Heap Sort** menggunakan bahasa pemrograman Go (Golang). Program dibuat untuk membandingkan performa algoritma Heap Sort dengan pendekatan iteratif dan rekursif berdasarkan ukuran input yang berbeda.
+
+Dataset yang digunakan adalah **MovieLens 20M**, dengan data rating yang diolah untuk menghitung jumlah rating pada setiap ID. Hasil pengolahan tersebut kemudian diurutkan menggunakan algoritma Heap Sort.
 
 ## Deskripsi Proyek
 
-Proyek ini merupakan implementasi algoritma **Heap Sort Iteratif dan Heap Sort Rekursif** menggunakan bahasa pemrograman Go. Proyek dibuat untuk menganalisis dan membandingkan kinerja kedua pendekatan Heap Sort berdasarkan waktu eksekusi (*running time*).
+Proyek ini bertujuan untuk menganalisis dan membandingkan efisiensi dua pendekatan implementasi algoritma Heap Sort, yaitu:
 
-Pengujian dilakukan menggunakan dataset MovieLens 20M dengan menghitung jumlah rating yang diberikan oleh setiap pengguna (*user activity*). Data kemudian digunakan sebagai masukan untuk proses pengurutan menggunakan kedua algoritma.
+1. **Heap Sort Iteratif**: Menggunakan perulangan (`for`) untuk melakukan proses heapify.
+2. **Heap Sort Rekursif**: Menggunakan pemanggilan fungsi secara rekursif untuk melakukan proses heapify.
+
+Kedua algoritma menggunakan struktur **Min Heap** untuk proses pengurutan. Hasil akhirnya berupa data yang terurut secara ascending berdasarkan jumlah rating (`RatingCount`).
 
 ## Teknologi yang Digunakan
 
-- **Bahasa Pemrograman:** Go
-- **Versi Go:** 1.25.1
+- **Bahasa Pemrograman:** Go (Golang)
+- **Algoritma:** Heap Sort
+- **Struktur Data:** Min Heap
 - **Dataset:** MovieLens 20M
-- **Algoritma:** Heap Sort Iteratif dan Heap Sort Rekursif
+- **Library Grafik:** Gonum Plot
 
-## Struktur Proyek
+## Struktur Repository
 
 ```text
 tubes-aka-heapsort/
@@ -22,92 +30,206 @@ tubes-aka-heapsort/
 │   └── rating.csv
 │
 ├── .gitignore
-├── go.mod
-├── README.md
 ├── data.go
-├── main.go
+├── go.mod
+├── go.sum
 ├── heapsort_iterative.go
-└── heapsort_recursive.go
+├── heapsort_recursive.go
+├── main.go
+└── grafik_heapsort.png
 ```
 
-**Catatan:** Folder `dataset/` dan file CSV tidak disertakan dalam repository GitHub karena telah dikecualikan melalui `.gitignore`.
+**Penjelasan File:**
 
-## Dataset
+| File/Folder | Keterangan |
+|---|---|
+| `dataset/` | Folder penyimpanan dataset MovieLens 20M. |
+| `.gitignore` | Mengatur file dan folder yang tidak disertakan dalam Git. |
+| `data.go` | Membaca dataset CSV dan menghitung jumlah rating berdasarkan ID. |
+| `heapsort_iterative.go` | Implementasi Heap Sort menggunakan pendekatan iteratif. |
+| `heapsort_recursive.go` | Implementasi Heap Sort menggunakan pendekatan rekursif. |
+| `main.go` | Program utama yang menyediakan menu interaktif, pengujian, dan pembuatan grafik. |
+| `go.mod` | Mengelola module dan dependensi Go. |
+| `go.sum` | Menyimpan checksum dependensi Go. |
+| `grafik_heapsort.png` | Hasil visualisasi perbandingan running time kedua algoritma. |
 
-Dataset yang digunakan adalah MovieLens 20M. Program membaca file `rating.csv` yang berisi data aktivitas pemberian rating oleh pengguna terhadap film.
+## Cara Kerja Program
 
-Kolom yang digunakan dalam pengolahan data adalah:
+### 1. Membaca Dataset
 
-- `userId`: ID pengguna.
-- `movieId`: ID film.
-- `rating`: nilai rating.
-- `timestamp`: waktu pemberian rating.
+Program membaca file `rating.csv` menggunakan package `encoding/csv`.
 
-Pada implementasi saat ini, program menggunakan kolom `userId` untuk menghitung jumlah rating yang diberikan oleh setiap pengguna.
+Data kemudian dikelompokkan berdasarkan ID. Setiap ID dihitung jumlah kemunculannya sehingga menghasilkan dua atribut:
 
-File dataset harus ditempatkan pada direktori:
+- `ID`: Identitas pengguna atau item berdasarkan kolom yang dipilih.
+- `RatingCount`: Jumlah rating yang dimiliki oleh ID tersebut.
+
+Hasil pengolahan disimpan dalam struktur data `RankItem`.
+
+### 2. Heap Sort Iteratif
+
+Implementasi iteratif menggunakan fungsi `rapikanHeapIteratif()` untuk mempertahankan properti Min Heap.
+
+Proses heapify dilakukan menggunakan perulangan hingga posisi elemen induk dan anak memenuhi properti heap.
+
+### 3. Heap Sort Rekursif
+
+Implementasi rekursif menggunakan fungsi `rapikanHeapRekursif()`.
+
+Apabila ditemukan anak dengan nilai lebih kecil daripada induknya, posisi kedua elemen ditukar. Selanjutnya, fungsi dipanggil kembali pada subtree yang mengalami perubahan.
+
+### 4. Perbandingan Running Time
+
+Program menguji kedua algoritma menggunakan beberapa ukuran input:
+
+- 10 data
+- 100 data
+- 1.000 data
+- 5.000 data
+- 10.000 data
+- 50.000 data
+- 100.000 data
+
+Waktu eksekusi masing-masing algoritma diukur menggunakan package `time` dan ditampilkan dalam satuan milidetik (ms).
+
+### 5. Visualisasi Grafik
+
+Program menggunakan library Gonum Plot untuk menghasilkan grafik perbandingan running time Heap Sort Iteratif dan Rekursif.
+
+Grafik disimpan secara otomatis dalam file `grafik_heapsort.png`.
+
+## Instalasi dan Cara Menjalankan
+
+### Prasyarat
+
+Pastikan perangkat sudah memiliki:
+
+- Go (Golang) versi 1.25.1 atau kompatibel.
+- Git.
+- Dataset MovieLens 20M.
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/USERNAME/tubes-aka-heapsort.git
+```
+
+Masuk ke direktori proyek:
+
+```bash
+cd tubes-aka-heapsort
+```
+
+### 2. Siapkan Dataset
+
+Unduh dataset MovieLens 20M dan letakkan file `rating.csv` di dalam folder `dataset/`.
+
+Pastikan struktur folder menjadi:
 
 ```text
-dataset/rating.csv
+dataset/
+└── rating.csv
 ```
 
-### Cara Menyiapkan Dataset
+### 3. Instalasi Dependensi
 
-1. Unduh dataset MovieLens 20M.
-2. Ekstrak file dataset.
-3. Ambil file `rating.csv`.
-4. Buat folder `dataset` pada direktori utama proyek jika belum tersedia.
-5. Letakkan `rating.csv` di dalam folder tersebut.
+Jalankan perintah:
 
-## Implementasi Algoritma
+```bash
+go mod tidy
+```
 
-Proyek ini mengimplementasikan dua pendekatan Heap Sort:
+### 4. Jalankan Program
 
-### 1. Heap Sort Iteratif
-
-Heap Sort Iteratif menggunakan perulangan untuk melakukan proses penyesuaian struktur heap (*heapify*).
-
-Fungsi utama:
-- `rapikanHeapIteratif()`
-- `heapSortIteratif()`
-
-### 2. Heap Sort Rekursif
-
-Heap Sort Rekursif menggunakan pemanggilan fungsi secara berulang (*recursion*) untuk menyesuaikan struktur heap.
-
-Fungsi utama:
-- `rapikanHeapRekursif()`
-- `heapSortRekursif()`
-
-## Pengujian dan Pengukuran Waktu
-
-Pengukuran waktu eksekusi dilakukan menggunakan fungsi `ukurWaktu()` dengan memanfaatkan package `time` pada Go.
-
-Pengujian dilakukan pada beberapa ukuran data berikut:
-
-| Ukuran Data (n) |
-|---:|
-| 10 |
-| 100 |
-| 1.000 |
-| 5.000 |
-| 10.000 |
-| 50.000 |
-| 100.000 |
-
-Waktu eksekusi kedua algoritma diukur dalam satuan milidetik (ms). Sebelum proses pengurutan, data disalin terlebih dahulu agar kedua algoritma memperoleh masukan yang sama.
-
-## Cara Menjalankan Program
-
-Pastikan Go versi 1.25.1 telah terpasang dan dataset sudah ditempatkan pada direktori yang sesuai.
-
-Jalankan perintah berikut melalui terminal pada direktori utama proyek:
+Gunakan perintah:
 
 ```bash
 go run .
 ```
 
-Program akan membaca dataset, menghitung jumlah ID pengguna yang unik, kemudian menampilkan perbandingan waktu eksekusi Heap Sort Iteratif dan Heap Sort Rekursif untuk setiap ukuran data yang tersedia.
+## Menu Program
+
+Setelah program dijalankan, akan muncul menu utama berikut:
+
+```text
+=== MENU UTAMA: HEAP SORT MOVIELENS 20M ===
+1. Jalankan Heap Sort Iteratif
+2. Jalankan Heap Sort Rekursif
+3. Bandingkan Keduanya (Tabel + Grafik Otomatis)
+0. Keluar
+
+Pilih menu:
+```
+
+**Keterangan Menu:**
+
+| Menu | Fungsi |
+|---|---|
+| 1 | Menjalankan Heap Sort Iteratif berdasarkan ukuran input yang dimasukkan. |
+| 2 | Menjalankan Heap Sort Rekursif berdasarkan ukuran input yang dimasukkan. |
+| 3 | Membandingkan running time kedua algoritma dalam bentuk tabel dan grafik. |
+| 0 | Mengakhiri program. |
+
+## Output Program
+
+Ketika memilih menu perbandingan, program akan menampilkan tabel hasil pengujian running time.
+
+Contoh format output:
+
+```text
+=== TABEL PERBANDINGAN RUNNING TIME ===
+
+Ukuran (n) | Iteratif (ms) | Rekursif (ms)
+-----------------------------------------
+10         | ...
+100        | ...
+1000       | ...
+5000       | ...
+10000      | ...
+50000      | ...
+100000     | ...
+-----------------------------------------
+```
+
+Nilai waktu eksekusi akan berbeda-beda bergantung pada spesifikasi perangkat dan kondisi saat program dijalankan.
+
+Selain tabel, program juga menghasilkan grafik:
+
+**grafik_heapsort.png**
+
+Grafik tersebut memperlihatkan perbandingan waktu eksekusi Heap Sort Iteratif dan Rekursif berdasarkan ukuran input.
+
+## Kompleksitas Algoritma
+
+Secara teoritis, kedua implementasi Heap Sort memiliki kompleksitas waktu yang sama.
+
+| Proses | Kompleksitas |
+|---|---|
+| Build Heap | O(n) |
+| Heapify | O(log n) |
+| Heap Sort | O(n log n) |
+| Best Case | O(n log n) |
+| Average Case | O(n log n) |
+| Worst Case | O(n log n) |
+
+Perbedaan utama kedua implementasi terletak pada mekanisme pemanggilan fungsi saat proses heapify:
+
+- **Iteratif:** Menggunakan perulangan tanpa pemanggilan fungsi rekursif.
+- **Rekursif:** Menggunakan pemanggilan fungsi secara berulang pada subtree.
+
+Perbandingan running time dilakukan untuk mengetahui bagaimana perbedaan pendekatan tersebut memengaruhi performa dalam praktik.
+
+## Pengembang
+
+Proyek ini dibuat sebagai bagian dari **Tugas Besar Analisis dan Kompleksitas Algoritma (AKA)**.
+
+- **Topik:** Perbandingan Heap Sort Iteratif dan Rekursif
+- **Bahasa:** Go (Golang)
+- **Dataset:** MovieLens 20M
+
+---
+
+**Catatan:** Dataset MovieLens 20M tidak disertakan dalam repository karena ukuran file yang besar. Pengguna perlu mengunduh dataset secara terpisah sebelum menjalankan program.
 
 ## Anggota Kelompok
 
