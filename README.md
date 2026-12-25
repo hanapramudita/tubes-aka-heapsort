@@ -26,9 +26,6 @@ Kedua algoritma menggunakan struktur **Min Heap** untuk proses pengurutan. Hasil
 ```text
 tubes-aka-heapsort/
 │
-├── dataset/
-│   └── rating.csv
-│
 ├── .gitignore
 ├── data.go
 ├── go.mod
@@ -36,7 +33,7 @@ tubes-aka-heapsort/
 ├── heapsort_iterative.go
 ├── heapsort_recursive.go
 ├── main.go
-└── grafik_heapsort.png
+└── README.md
 ```
 
 **Penjelasan File:**
